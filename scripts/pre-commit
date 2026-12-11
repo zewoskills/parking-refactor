@@ -1,0 +1,23 @@
+#!/bin/sh
+# Quality Gate: blocks the commit when lint, formatting or tests fail.
+
+if [ -x ".venv/Scripts/python.exe" ]; then
+    PY=".venv/Scripts/python.exe"
+elif [ -x ".venv/bin/python" ]; then
+    PY=".venv/bin/python"
+elif command -v python >/dev/null 2>&1; then
+    PY="python"
+else
+    PY="python3"
+fi
+
+echo "[Quality Gate] ruff check"
+"$PY" -m ruff check . || { echo "[Quality Gate] BLOCKED: ruff check failed"; exit 1; }
+
+echo "[Quality Gate] ruff format --check"
+"$PY" -m ruff format --check . || { echo "[Quality Gate] BLOCKED: formatting check failed"; exit 1; }
+
+echo "[Quality Gate] pytest"
+"$PY" -m pytest -q || { echo "[Quality Gate] BLOCKED: tests failed"; exit 1; }
+
+echo "[Quality Gate] OK"
